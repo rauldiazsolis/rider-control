@@ -48,3 +48,4 @@
     - **Fase 1 (Diseño):** trabajar solo en `.scad`. Cerrar iteraciones corriendo `python scripts/interferencias.py <archivo.scad>`.
     - **Fase 2 (Exportación):** exportar STL con `python scripts/export.py` (verifica estanqueidad, binario y `Zmin = 0.00`).
     - **Intentos y calibración:** registrar medidas reales (y también intentos fallidos) en `docs/CALIBRACION.md` / `cad/ordenes/`.
+

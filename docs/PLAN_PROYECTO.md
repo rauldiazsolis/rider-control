@@ -59,3 +59,4 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 
 ## Sesión 7 (DVT): Robustez de Campo
 - [ ] Evaluar resistencia a lluvia/polvo, vibración, sujeción en manillar, alivio de tensión del cable USB y operación con guantes
+

@@ -15,3 +15,4 @@
 | :--- | :--- | :--- |
 | `$profile_eps` | `0.2 mm` | Base heredada de `perfiles.scad` |
 | Holgura encastre | *Pendiente medir en OI-001* | Actualizar tras primera impresión |
+

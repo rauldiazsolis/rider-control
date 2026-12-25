@@ -27,3 +27,4 @@ rider-control/
 ## Seguimiento
 
 Ver [docs/PLAN_PROYECTO.md](docs/PLAN_PROYECTO.md).
+
