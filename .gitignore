@@ -1,0 +1,14 @@
+# PlatformIO / Build
+.pio/
+compile_commands.json
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Temporales CAD
+*.bak
+*.log
+__pycache__/
+*.pyc

@@ -1,0 +1,61 @@
+# Plan del Proyecto — `rider-control`
+
+Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC → EVT → DVT → PVT → MP**.
+
+---
+
+## Progreso General
+
+- [ ] **Sesión 1 (POC):** Evaluación de hardware y transporte Android (`esp32-c3-supermini` vs `nodemcu-32s` vs `esp32-s3`)
+- [ ] **Sesión 2 (POC):** Esqueleto PlatformIO (`native` + placa elegida) y dominio de 3 botones con tests
+- [ ] **Sesión 3 (POC):** Prueba de concepto de comunicación con Android (validar acciones reales en apps objetivo)
+- [ ] **Sesión 4 (EVT):** Diseño mecánico paramétrico `cad/carcasas/manillar/` (OpenSCAD + BOSL2) e interferencias
+- [ ] **Sesión 5 (EVT):** Primera impresión 3D, montaje y prueba real en manillar (moto/bicicleta)
+- [ ] **Sesión 6 (DVT):** Configuración de mapeos de botones (sin WiFi/AP — evaluar Web Serial / BLE / perfil en NVS)
+- [ ] **Sesión 7 (DVT):** Robustez física (estanqueidad/lluvia, cableado/tensión USB, vibración, ergonomía con guantes)
+
+---
+
+## Sesión 1 (POC): Evaluación de hardware y transporte Android
+**Objetivo:** Determinar hasta dónde se puede llegar con el hardware disponible (`esp32-c3-supermini` y `nodemcu-32s`) considerando que la `esp32-c3` cuesta 3–5× menos que la `esp32-s3`.
+
+> **Punto técnico clave a verificar:** `esp32-c3-supermini` tiene USB-Serial/JTAG nativo, **no** USB-OTG HID nativo. Comparar con datos reales:
+> - **Vía A (`esp32-c3-supermini`):** USB-Serial (requiere app puente en Android) vs **BLE HID** (teclado/consumer/gamepad Bluetooth sin app extra, pero requiere evaluar alimentación por USB solo para energía + emparejamiento).
+> - **Vía B (`nodemcu-32s`):** prototipo inicial con BLE HID si hace falta avanzar antes de conseguir S3.
+> - **Vía C (`esp32-s3-supermini` / `RP2040-Zero` / `ATmega32U4`):** USB HID nativo directo (plug-and-play en Android, cero app puente, cero BLE).
+
+- [ ] Definir los **3 botones** y las acciones mínimas necesarias en Android (Uber, DiDi, PedidosYa: ¿toques en pantalla vía Accesibilidad, teclas multimedia, flechas/Enter, volumen?)
+- [ ] Probar en Android real hasta dónde llega **`esp32-c3-supermini`** (y definir si se avanza con C3, `nodemcu-32s` o se salta a `S3`/`RP2040`)
+- [ ] Actualizar `platformio.ini` base en el cierre o al arrancar Sesión 2
+
+---
+
+## Sesión 2 (POC): Esqueleto Firmware y Dominio de 3 Botones
+- [ ] Configurar `platformio.ini` (`[env:native]` + entorno de la placa elegida)
+- [ ] Crear módulos puros `src/entrada/` (debounce, click, doble click, long click) y `src/control/` (mapeo de acciones) con tests en `native`
+
+---
+
+## Sesión 3 (POC): Comunicación Real con Android
+- [ ] Implementar adaptador `src/mcu/` según la vía elegida en Sesión 1 y validar control real sobre el teléfono Android
+
+---
+
+## Sesión 4 (EVT): Carcasa `manillar` en OpenSCAD
+- [ ] Adaptar componentes de `cad/comun/` (placa elegida, `switch_6x6`, `montura_manillar`, `keycap`) y diseñar `cad/carcasas/manillar/`
+- [ ] Validar `python scripts/interferencias.py` sin interferencias no declaradas y exportar STL con `scripts/export.py`
+
+---
+
+## Sesión 5 (EVT): Impresión y Prueba en Manillar
+- [ ] Imprimir `OI-001`, medir tolerancias con calibre en `docs/CALIBRACION.md` y probar ergonomía real en moto/bici
+
+---
+
+## Sesión 6 (DVT): Configuración de Botones
+- [ ] Definir y construir método de configuración de perfiles/mapeos (Web Serial / BLE / NVS) sin agregar WiFi ni AP innecesarios
+
+---
+
+## Sesión 7 (DVT): Robustez de Campo
+- [ ] Evaluar resistencia a lluvia/polvo, vibración, sujeción en manillar, alivio de tensión del cable USB y operación con guantes
