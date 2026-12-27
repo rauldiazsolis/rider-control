@@ -6,8 +6,8 @@ Dudas, ideas e investigaciones que surgen durante el desarrollo de `rider-contro
 
 ## Por explorar más adelante
 - [ ] **Variantes futuras de carcasa:** Evaluar soportes alternativos (espejo, cuadro, tablero auto) una vez validada `manillar`.
-- [ ] **Realimentación visual (Sesión 2.3):** Usar el LED azul integrado de la placa para indicar estado BLE (advertising / conectado / pulsación): `GPIO 2` en `nodemcu-32s` y `GPIO 8` (activo en `LOW`) en `esp32-c3-supermini`.
-- [ ] **Nomenclatura de botones (Sesión 2.3):** Desacoplar el nombre físico (`A`, `B`, `C`) de la acción lógica. Mapeo inicial por defecto: `A = Accept (Enter)`, `B = Reject (Escape)`, `C = Back (AC Back)`.
+- [x] **Realimentación visual (Sesión 2.3):** Usar el LED azul integrado de la placa para indicar estado BLE (advertising / conectado / pulsación): `GPIO 2` en `nodemcu-32s` y `GPIO 8` (activo en `LOW`) en `esp32-c3-supermini`.
+- [x] **Nomenclatura de botones (Sesión 2.3):** Desacoplar el nombre físico (`A`, `B`, `C`) de la acción lógica. Mapeo inicial por defecto: `A = Accept (Enter)`, `B = Reject (Escape)`, `C = Back (AC Back)`.
 - [ ] **Hallazgo HyperOS — Teclado virtual oculto (Redmi Note 12 Pro, HyperOS 1.0.34.0):** Al anunciarse como `HID_KEYBOARD`, WhatsApp y Mensajes ocultan el teclado en pantalla independientemente de *"Usar teclado en pantalla"*.
 - [ ] **Migración a BLE Gamepad (evaluar en Sesión 3):** Presentar el dispositivo como **Gamepad** (con botones sin significado por omisión: `A`, `B`, `C`) para no interferir con el teclado en pantalla de Android y funcionar limpio con **Key Mapper** y con la Gamepad API del navegador.
 - [ ] **Web simulador de delivery (estática, fuera del firmware — evaluar en Sesión 3):** Pantalla `standby` → `pedido entrante` (aceptar/rechazar) → `en tránsito` → `cierre` (entregado / no entregado) para probar el control sin tocar aún apps reales.

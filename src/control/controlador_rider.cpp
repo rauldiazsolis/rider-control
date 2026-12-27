@@ -4,23 +4,30 @@ namespace rider {
 
 ControladorRider::ControladorRider(IEntradaHardware& entrada,
                                    IHidHardware& hid,
+                                   ILedHardware& led,
                                    uint32_t debounceMs,
-                                   uint32_t liberacionMs)
+                                   uint32_t liberacionMs,
+                                   uint32_t parpadeoAdvMs,
+                                   uint32_t pulsoLedMs)
     : entrada_(entrada),
       hid_(hid),
+      led_(led),
       lectorBotones_(debounceMs),
-      liberacionMs_(liberacionMs) {}
+      liberacionMs_(liberacionMs),
+      parpadeoAdvMs_(parpadeoAdvMs),
+      pulsoLedMs_(pulsoLedMs) {}
 
 void ControladorRider::tick(uint32_t ahoraMs) {
     const Lectura lectura = leer();
     const Salida salida = actualizar(lectura, ahoraMs);
-    aplicar(salida, ahoraMs);
+    aplicar(salida, lectura.hidConectado, ahoraMs);
 }
 
 ControladorRider::Lectura ControladorRider::leer() {
     Lectura lectura;
     lectura.botones = entrada_.leerBotones();
     lectura.comandoSerial = entrada_.leerComandoSerial();
+    lectura.hidConectado = hid_.estaConectado();
     return lectura;
 }
 
@@ -43,12 +50,28 @@ ControladorRider::Salida ControladorRider::actualizar(const Lectura& lectura, ui
         salida.liberar = true;
     }
 
+    if (pulsoLedPendiente_ && static_cast<int32_t>(ahoraMs - finPulsoLedMs_) >= 0) {
+        pulsoLedPendiente_ = false;
+    }
+
+    if (!lectura.hidConectado) {
+        const uint32_t fase = ahoraMs / parpadeoAdvMs_;
+        salida.ledEncendido = (fase % 2U) == 0U;
+    } else if (salida.accionAEnviar != AccionHid::Ninguna || pulsoLedPendiente_) {
+        salida.ledEncendido = false;
+    } else {
+        salida.ledEncendido = true;
+    }
+
     return salida;
 }
 
-void ControladorRider::aplicar(const Salida& salida, uint32_t ahoraMs) {
-    if (!hid_.estaConectado()) {
+void ControladorRider::aplicar(const Salida& salida, bool hidConectado, uint32_t ahoraMs) {
+    led_.escribir(salida.ledEncendido);
+
+    if (!hidConectado) {
         liberacionPendiente_ = false;
+        pulsoLedPendiente_ = false;
         return;
     }
 
@@ -56,6 +79,8 @@ void ControladorRider::aplicar(const Salida& salida, uint32_t ahoraMs) {
         hid_.enviar(salida.accionAEnviar);
         liberacionPendiente_ = true;
         liberarEnMs_ = ahoraMs + liberacionMs_;
+        pulsoLedPendiente_ = true;
+        finPulsoLedMs_ = ahoraMs + pulsoLedMs_;
     }
 
     if (salida.liberar) {
@@ -66,11 +91,11 @@ void ControladorRider::aplicar(const Salida& salida, uint32_t ahoraMs) {
 
 AccionHid ControladorRider::mapearBoton(uint8_t indice) {
     switch (static_cast<BotonIndice>(indice)) {
-        case BotonIndice::Primero:
+        case BotonIndice::A:
             return AccionHid::Accept;
-        case BotonIndice::Segundo:
+        case BotonIndice::B:
             return AccionHid::Reject;
-        case BotonIndice::Tercero:
+        case BotonIndice::C:
             return AccionHid::Back;
     }
     return AccionHid::Ninguna;
@@ -90,4 +115,3 @@ AccionHid ControladorRider::mapearComandoSerial(int comando) {
 }
 
 }  // namespace rider
-
