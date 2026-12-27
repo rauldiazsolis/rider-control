@@ -30,9 +30,11 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 
 ---
 
-## Sesión 2 (POC): Esqueleto Firmware y Dominio de 3 Botones
-- [ ] Configurar `platformio.ini` (`[env:native]` + entorno de la placa elegida)
-- [ ] Crear módulos puros `src/entrada/` (debounce, click, doble click, long click) y `src/control/` (mapeo de acciones) con tests en `native`
+## Sesión 2 (POC): Esqueleto Firmware, Refactor y Dominio de 3 Botones (`A`, `B`, `C`)
+- [ ] Agregar `[env:native]` en `platformio.ini` manteniendo `nodemcu-32s`, `esp32-c3-supermini` y `esp32-c3-supermini-wokwi`
+- [ ] Refactorizar el spike monolítico `src/main.cpp` de Sesión 1 a arquitectura en capas HAL (`src/entrada/`, `src/control/`, `src/hid/`, `src/mcu/`), interfaces `*_hardware.h` y ciclo explícito **Leer → Actualizar → Aplicar**
+- [ ] Renombrar botones físicos a **`A`, `B`, `C`** (mapeo por defecto: `A = Accept`, `B = Reject`, `C = Back`) y agregar realimentación visual con el **LED azul** de la placa (`GPIO 2` en `nodemcu-32s`, `GPIO 8` activo en `LOW` en `esp32-c3-supermini`)
+- [ ] Implementar tests unitarios y de integración con mocks bajo `test/` y verificar `pio test -e native` + `pio run` en los entornos de placa
 
 ---
 
