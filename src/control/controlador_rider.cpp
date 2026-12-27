@@ -92,11 +92,11 @@ void ControladorRider::aplicar(const Salida& salida, bool hidConectado, uint32_t
 AccionHid ControladorRider::mapearBoton(uint8_t indice) {
     switch (static_cast<BotonIndice>(indice)) {
         case BotonIndice::A:
-            return AccionHid::Accept;
+            return AccionHid::Boton1;
         case BotonIndice::B:
-            return AccionHid::Reject;
+            return AccionHid::Boton2;
         case BotonIndice::C:
-            return AccionHid::Back;
+            return AccionHid::Boton3;
     }
     return AccionHid::Ninguna;
 }
@@ -104,11 +104,11 @@ AccionHid ControladorRider::mapearBoton(uint8_t indice) {
 AccionHid ControladorRider::mapearComandoSerial(int comando) {
     switch (comando) {
         case '1':
-            return AccionHid::Accept;
+            return AccionHid::Boton1;
         case '2':
-            return AccionHid::Reject;
+            return AccionHid::Boton2;
         case '3':
-            return AccionHid::Back;
+            return AccionHid::Boton3;
         default:
             return AccionHid::Ninguna;
     }
