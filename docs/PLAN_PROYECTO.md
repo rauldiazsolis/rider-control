@@ -1,28 +1,25 @@
 # Plan del Proyecto — `rider-control`
 
 Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC → EVT → DVT → PVT → MP**.
+*(Todo el software, configuración, versionado y OTA se completan antes de encarar el diseño de la carcasa.)*
 
 ---
 
 ## Progreso General
 
 - [x] **Sesión 1 (POC):** Evaluación de hardware y transporte Android (`esp32-c3-supermini` vs `nodemcu-32s` vs `esp32-s3`)
-- [x] **Sesión 2 (POC):** Esqueleto PlatformIO (`native` + placa elegida) y dominio de 3 botones con tests
-- [ ] **Sesión 3 (POC):** Prueba de concepto de comunicación con Android (validar acciones reales en apps objetivo)
-- [ ] **Sesión 4 (EVT):** Diseño mecánico paramétrico `cad/carcasas/manillar/` (OpenSCAD + BOSL2) e interferencias
-- [ ] **Sesión 5 (EVT):** Primera impresión 3D, montaje y prueba real en manillar (moto/bicicleta)
-- [ ] **Sesión 6 (DVT):** Configuración de mapeos de botones (sin WiFi/AP — evaluar Web Serial / BLE / perfil en NVS)
-- [ ] **Sesión 7 (DVT):** Robustez física (estanqueidad/lluvia, cableado/tensión USB, vibración, ergonomía con guantes)
+- [x] **Sesión 2 (POC):** Esqueleto PlatformIO (`native` + placas), refactor HAL, `A/B/C`, LED azul y tests
+- [ ] **Sesión 3 (POC):** BLE Gamepad, web simulador de delivery y validación real en Android (HyperOS)
+- [ ] **Sesión 4 (DVT):** Configuración de botones, perfiles, NVS y servicio de comandos (sin WiFi permanente)
+- [ ] **Sesión 5 (DVT):** Versionado de firmware y OTA (previo a cerrar la carcasa)
+- [ ] **Sesión 6 (EVT):** Diseño mecánico paramétrico `cad/carcasas/manillar/` (OpenSCAD + BOSL2) e interferencias
+- [ ] **Sesión 7 (EVT):** Primera impresión 3D, montaje y prueba real en manillar (moto/bicicleta)
+- [ ] **Sesión 8 (DVT):** Robustez física (estanqueidad/lluvia, cableado/tensión USB, vibración, ergonomía con guantes)
 
 ---
 
 ## Sesión 1 (POC): Evaluación de hardware y transporte Android
 **Objetivo:** Determinar hasta dónde se puede llegar con el hardware disponible (`esp32-c3-supermini` y `nodemcu-32s`) considerando que la `esp32-c3` cuesta 3–5× menos que la `esp32-s3`.
-
-> **Punto técnico clave a verificar:** `esp32-c3-supermini` tiene USB-Serial/JTAG nativo, **no** USB-OTG HID nativo. Comparar con datos reales:
-> - **Vía A (`esp32-c3-supermini`):** USB-Serial (requiere app puente en Android) vs **BLE HID** (teclado/consumer/gamepad Bluetooth sin app extra, pero requiere evaluar alimentación por USB solo para energía + emparejamiento).
-> - **Vía B (`nodemcu-32s`):** prototipo inicial con BLE HID si hace falta avanzar antes de conseguir S3.
-> - **Vía C (`esp32-s3-supermini` / `RP2040-Zero` / `ATmega32U4`):** USB HID nativo directo (plug-and-play en Android, cero app puente, cero BLE).
 
 - [x] Definir los **3 botones** y las acciones mínimas necesarias en Android (inicial: `Enter` / `Escape` / `AC Back`; en Sesión 2 se renombran a `A`, `B`, `C` con significado configurable)
 - [x] Probar en Android real hasta dónde llega **`esp32-c3-supermini`** — **Validado:** `NimBLE-Arduino@2.6.1` en modo *legacy connectable* conectó y envió `AC Back`, `Escape` y `Enter` en teléfono real (`COM6`). Estructura `boards/{nodemcu-32s, esp32-c3-supermini}/` replicada de `semaforo_tek002`.
@@ -38,27 +35,35 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 
 ---
 
-## Sesión 3 (POC): Comunicación Real con Android
-- [ ] Implementar adaptador `src/mcu/` según la vía elegida en Sesión 1 y validar control real sobre el teléfono Android
+## Sesión 3 (POC): BLE Gamepad y Web Simulador de Delivery
+- [ ] Migrar perfil BLE HID a **Gamepad** (3 botones genéricos sin significado fijo: `A = Btn1`, `B = Btn2`, `C = Btn3`) actualizando `src/hid/`, `src/mcu/hid_ble_esp32.h` y tests `native`
+- [ ] Crear web simulador de delivery estática (fuera del firmware, `web/simulador_delivery.html`) usando **Gamepad API** (`standby` → `pedido entrante` → `en tránsito` → `cierre`)
+- [ ] Validar en Android real (**Redmi Note 12 Pro, HyperOS 1.0.34.0**): teclado virtual visible en WhatsApp/Mensajes, reconexión tras corte USB y detección en **Key Mapper** (si aplica)
 
 ---
 
-## Sesión 4 (EVT): Carcasa `manillar` en OpenSCAD
+## Sesión 4 (DVT): Configuración de Botones y Servicio de Comandos
+- [ ] Definir transporte de configuración (comparar **BLE GATT + Web Bluetooth** vs modo configuración WiFi exclusivo) y **Matriz de Comandos y Permisos por Canal** en `README.md`
+- [ ] Implementar servicio de comandos agnóstico al transporte (`status`, `get_config`, `set_key`, `set_name`, `factory_reset`) + persistencia en NVS con tests `native`
+
+---
+
+## Sesión 5 (DVT): Versionado de Firmware y OTA
+- [ ] Agregar versionado semántico de firmware (`FW_VERSION`) expuesto por Serial y comando `status`
+- [ ] Implementar actualización **OTA** (definir canal y partición segura en 4 MB) antes de cerrar la carcasa
+
+---
+
+## Sesión 6 (EVT): Carcasa `manillar` en OpenSCAD
 - [ ] Adaptar componentes de `cad/comun/` (placa elegida, `switch_6x6`, `montura_manillar`, `keycap`) y diseñar `cad/carcasas/manillar/`
 - [ ] Validar `python scripts/interferencias.py` sin interferencias no declaradas y exportar STL con `scripts/export.py`
 
 ---
 
-## Sesión 5 (EVT): Impresión y Prueba en Manillar
+## Sesión 7 (EVT): Impresión y Prueba en Manillar
 - [ ] Imprimir `OI-001`, medir tolerancias con calibre en `docs/CALIBRACION.md` y probar ergonomía real en moto/bici
 
 ---
 
-## Sesión 6 (DVT): Configuración de Botones
-- [ ] Definir y construir método de configuración de perfiles/mapeos (Web Serial / BLE / NVS) sin agregar WiFi ni AP innecesarios
-
----
-
-## Sesión 7 (DVT): Robustez de Campo
+## Sesión 8 (DVT): Robustez de Campo
 - [ ] Evaluar resistencia a lluvia/polvo, vibración, sujeción en manillar, alivio de tensión del cable USB y operación con guantes
-
