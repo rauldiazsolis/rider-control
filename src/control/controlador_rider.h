@@ -15,7 +15,7 @@ class ControladorRider {
                      IHidHardware& hid,
                      ILedHardware& led,
                      uint32_t debounceMs = 30,
-                     uint32_t liberacionMs = 25,
+                     uint32_t liberacionMs = 100,
                      uint32_t parpadeoAdvMs = 500,
                      uint32_t pulsoLedMs = 100);
 

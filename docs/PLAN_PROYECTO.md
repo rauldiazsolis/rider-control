@@ -9,7 +9,7 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 
 - [x] **Sesión 1 (POC):** Evaluación de hardware y transporte Android (`esp32-c3-supermini` vs `nodemcu-32s` vs `esp32-s3`)
 - [x] **Sesión 2 (POC):** Esqueleto PlatformIO (`native` + placas), refactor HAL, `A/B/C`, LED azul y tests
-- [ ] **Sesión 3 (POC):** BLE Gamepad, web simulador de delivery y validación real en Android (HyperOS)
+- [x] **Sesión 3 (POC):** BLE Gamepad, web simulador de delivery y validación real en Android (HyperOS)
 - [ ] **Sesión 4 (DVT):** Configuración de botones, perfiles, NVS y servicio de comandos (sin WiFi permanente)
 - [ ] **Sesión 5 (DVT):** Versionado de firmware y OTA (previo a cerrar la carcasa)
 - [ ] **Sesión 6 (EVT):** Diseño mecánico paramétrico `cad/carcasas/manillar/` (OpenSCAD + BOSL2) e interferencias
@@ -36,9 +36,9 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 ---
 
 ## Sesión 3 (POC): BLE Gamepad y Web Simulador de Delivery
-- [x] Migrar perfil BLE HID a **Gamepad** (3 botones genéricos sin significado fijo: `A = Btn1`, `B = Btn2`, `C = Btn3`) actualizando `src/hid/`, `src/mcu/hid_ble_esp32.h` y tests `native` — validado como `rider-control-gp` en Xiaomi Redmi Note 12 Pro (HyperOS 1.0.34.0) y Moto Edge 40 Pro (`9/9 PASSED`)
-- [ ] Crear web simulador de delivery estática (fuera del firmware, `web/simulador_delivery.html`) usando **Gamepad API** (`standby` → `pedido entrante` → `en tránsito` → `cierre`)
-- [ ] Validar en Android real (**Redmi Note 12 Pro, HyperOS 1.0.34.0**): teclado virtual visible en WhatsApp/Mensajes, reconexión tras corte USB y detección en **Key Mapper** (si aplica)
+- [x] Migrar perfil BLE HID a **Gamepad** (3 botones genéricos sin significado fijo: `A = Btn1`, `B = Btn2`, `C = Btn3`) actualizando `src/hid/`, `src/mcu/hid_ble_esp32.h` y tests `native` — validado como `rider-control-gp` (`e502:a114`, **ejes X/Y dummy + botones 1/2/4**, pulso **`100 ms`**) en PC, Xiaomi Redmi Note 12 Pro (HyperOS 1.0.34.0) y Moto Edge 40 Pro
+- [x] Crear web simulador de delivery estática (fuera del firmware, `web/simulador_delivery.html`) usando **Gamepad API** (`standby` → `pedido entrante` → `en tránsito` → `cierre`) — publicada en GitHub Pages (`https://rauldiazsolis.github.io/rider-control/`)
+- [x] Validar en Android real (**Redmi Note 12 Pro, HyperOS 1.0.34.0** y **Moto Edge 40 Pro**): los 3 botones (`A`, `B`, `C`) funcionan en PC y ambos celulares a 2–3 m, y el teclado virtual sigue visible en Xiaomi *(prueba con **Key Mapper** queda opcional para Sesión 4)*
 
 ---
 
