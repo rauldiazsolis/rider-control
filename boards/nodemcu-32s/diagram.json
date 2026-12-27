@@ -12,35 +12,34 @@
     },
     {
       "type": "wokwi-pushbutton",
-      "id": "btn_accept",
+      "id": "btn_a",
       "top": 0,
       "left": -150,
-      "attrs": { "color": "green", "label": "ACCEPT" }
+      "attrs": { "color": "green", "label": "A" }
     },
     {
       "type": "wokwi-pushbutton",
-      "id": "btn_reject",
+      "id": "btn_b",
       "top": 70,
       "left": -150,
-      "attrs": { "color": "red", "label": "REJECT" }
+      "attrs": { "color": "red", "label": "B" }
     },
     {
       "type": "wokwi-pushbutton",
-      "id": "btn_back",
+      "id": "btn_c",
       "top": 140,
       "left": -150,
-      "attrs": { "color": "blue", "label": "BACK" }
+      "attrs": { "color": "blue", "label": "C" }
     }
   ],
   "connections": [
-    ["esp:18", "btn_accept:1.r", "green", ["h0"]],
-    ["esp:GND.1", "btn_accept:2.l", "black", ["h0"]],
+    ["esp:18", "btn_a:1.r", "green", ["h0"]],
+    ["esp:GND.1", "btn_a:2.l", "black", ["h0"]],
 
-    ["esp:19", "btn_reject:1.r", "red", ["h0"]],
-    ["esp:GND.1", "btn_reject:2.l", "black", ["h0"]],
+    ["esp:19", "btn_b:1.r", "red", ["h0"]],
+    ["esp:GND.1", "btn_b:2.l", "black", ["h0"]],
 
-    ["esp:21", "btn_back:1.r", "blue", ["h0"]],
-    ["esp:GND.1", "btn_back:2.l", "black", ["h0"]]
+    ["esp:21", "btn_c:1.r", "blue", ["h0"]],
+    ["esp:GND.1", "btn_c:2.l", "black", ["h0"]]
   ]
 }
-

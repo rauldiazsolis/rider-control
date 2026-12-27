@@ -7,9 +7,9 @@ namespace rider {
 constexpr uint8_t kCantidadBotones = 3;
 
 enum class BotonIndice : uint8_t {
-    Primero = 0,
-    Segundo = 1,
-    Tercero = 2,
+    A = 0,
+    B = 1,
+    C = 2,
 };
 
 struct EstadoBotones {
@@ -21,4 +21,3 @@ struct EventosEntrada {
 };
 
 }  // namespace rider
-
