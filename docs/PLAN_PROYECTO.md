@@ -6,7 +6,7 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 
 ## Progreso General
 
-- [ ] **Sesión 1 (POC):** Evaluación de hardware y transporte Android (`esp32-c3-supermini` vs `nodemcu-32s` vs `esp32-s3`)
+- [x] **Sesión 1 (POC):** Evaluación de hardware y transporte Android (`esp32-c3-supermini` vs `nodemcu-32s` vs `esp32-s3`)
 - [ ] **Sesión 2 (POC):** Esqueleto PlatformIO (`native` + placa elegida) y dominio de 3 botones con tests
 - [ ] **Sesión 3 (POC):** Prueba de concepto de comunicación con Android (validar acciones reales en apps objetivo)
 - [ ] **Sesión 4 (EVT):** Diseño mecánico paramétrico `cad/carcasas/manillar/` (OpenSCAD + BOSL2) e interferencias
@@ -24,15 +24,17 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 > - **Vía B (`nodemcu-32s`):** prototipo inicial con BLE HID si hace falta avanzar antes de conseguir S3.
 > - **Vía C (`esp32-s3-supermini` / `RP2040-Zero` / `ATmega32U4`):** USB HID nativo directo (plug-and-play en Android, cero app puente, cero BLE).
 
-- [ ] Definir los **3 botones** y las acciones mínimas necesarias en Android (Uber, DiDi, PedidosYa: ¿toques en pantalla vía Accesibilidad, teclas multimedia, flechas/Enter, volumen?)
-- [ ] Probar en Android real hasta dónde llega **`esp32-c3-supermini`** (y definir si se avanza con C3, `nodemcu-32s` o se salta a `S3`/`RP2040`)
-- [ ] Actualizar `platformio.ini` base en el cierre o al arrancar Sesión 2
+- [x] Definir los **3 botones** y las acciones mínimas necesarias en Android (inicial: `Enter` / `Escape` / `AC Back`; en Sesión 2 se renombran a `A`, `B`, `C` con significado configurable)
+- [x] Probar en Android real hasta dónde llega **`esp32-c3-supermini`** — **Validado:** `NimBLE-Arduino@2.6.1` en modo *legacy connectable* conectó y envió `AC Back`, `Escape` y `Enter` en teléfono real (`COM6`). Estructura `boards/{nodemcu-32s, esp32-c3-supermini}/` replicada de `semaforo_tek002`.
+- [x] Actualizar `platformio.ini` base (`nodemcu-32s`, `esp32-c3-supermini`, `esp32-c3-supermini-wokwi`)
 
 ---
 
-## Sesión 2 (POC): Esqueleto Firmware y Dominio de 3 Botones
-- [ ] Configurar `platformio.ini` (`[env:native]` + entorno de la placa elegida)
-- [ ] Crear módulos puros `src/entrada/` (debounce, click, doble click, long click) y `src/control/` (mapeo de acciones) con tests en `native`
+## Sesión 2 (POC): Esqueleto Firmware, Refactor y Dominio de 3 Botones (`A`, `B`, `C`)
+- [ ] Agregar `[env:native]` en `platformio.ini` manteniendo `nodemcu-32s`, `esp32-c3-supermini` y `esp32-c3-supermini-wokwi`
+- [ ] Refactorizar el spike monolítico `src/main.cpp` de Sesión 1 a arquitectura en capas HAL (`src/entrada/`, `src/control/`, `src/hid/`, `src/mcu/`), interfaces `*_hardware.h` y ciclo explícito **Leer → Actualizar → Aplicar**
+- [ ] Renombrar botones físicos a **`A`, `B`, `C`** (mapeo por defecto: `A = Accept`, `B = Reject`, `C = Back`) y agregar realimentación visual con el **LED azul** de la placa (`GPIO 2` en `nodemcu-32s`, `GPIO 8` activo en `LOW` en `esp32-c3-supermini`)
+- [ ] Implementar tests unitarios y de integración con mocks bajo `test/` y verificar `pio test -e native` + `pio run` en los entornos de placa
 
 ---
 

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "author": "rider-control",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-c3-devkitm-1",
+      "id": "esp",
+      "top": 0,
+      "left": 20,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_accept",
+      "top": 0,
+      "left": -150,
+      "attrs": { "color": "green", "label": "ACCEPT" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_reject",
+      "top": 70,
+      "left": -150,
+      "attrs": { "color": "red", "label": "REJECT" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_back",
+      "top": 140,
+      "left": -150,
+      "attrs": { "color": "blue", "label": "BACK" }
+    }
+  ],
+  "connections": [
+    ["esp:2", "btn_accept:1.r", "green", ["h0"]],
+    ["esp:GND.1", "btn_accept:2.l", "black", ["h0"]],
+
+    ["esp:3", "btn_reject:1.r", "red", ["h0"]],
+    ["esp:GND.1", "btn_reject:2.l", "black", ["h0"]],
+
+    ["esp:4", "btn_back:1.r", "blue", ["h0"]],
+    ["esp:GND.1", "btn_back:2.l", "black", ["h0"]]
+  ]
+}
+
