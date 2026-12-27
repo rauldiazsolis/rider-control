@@ -141,7 +141,7 @@
     <button id="btnC" class="pad c" type="button">
       <span class="pad-key">C</span>
       <span id="labelC" class="pad-action">—</span>
-      <span class="pad-idx">btn[2]</span>
+      <span class="pad-idx">btn[2/3]</span>
     </button>
   </section>
 
@@ -308,7 +308,7 @@
           if (curr[i] && !prev[i]) {
             if (i === 0) { flashButton("A"); handleAction("A", `GP[${i}]`); }
             else if (i === 1) { flashButton("B"); handleAction("B", `GP[${i}]`); }
-            else if (i === 2) { flashButton("C"); handleAction("C", `GP[${i}]`); }
+            else if (i === 2 || i === 3) { flashButton("C"); handleAction("C", `GP[${i}]`); }
             else { addLog(`GP[${i}] pulsado (sin mapear)`); }
           }
         }
