@@ -149,6 +149,7 @@
     <span class="state-label">Diagnóstico Gamepad API</span>
     <div id="gpInfo" class="raw">Pulsá cualquier botón del mando para detectarlo.</div>
     <div id="gpRaw" class="raw">Índices activos: ninguno</div>
+    <div id="keyRaw" class="raw">Último keydown: ninguno</div>
   </section>
 
   <section class="card">
@@ -174,6 +175,7 @@
     const elDetail = document.getElementById("stateDetail");
     const elInfo = document.getElementById("gpInfo");
     const elRaw = document.getElementById("gpRaw");
+    const elKeyRaw = document.getElementById("keyRaw");
     const elLog = document.getElementById("log");
 
     const btnEls = {
@@ -266,6 +268,11 @@
 
     const prevPressed = new Map();
 
+    window.addEventListener("keydown", (e) => {
+      elKeyRaw.textContent = `Último keydown: key="${e.key}" code="${e.code}" keyCode=${e.keyCode}`;
+      addLog(`KEY: ${e.code || e.key} (${e.keyCode})`);
+    });
+
     window.addEventListener("gamepadconnected", (e) => {
       elStatus.textContent = "Conectado";
       elStatus.classList.add("connected");
@@ -321,3 +328,4 @@
   </script>
 </body>
 </html>
+
