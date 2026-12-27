@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>rider-control — Simulador de Delivery</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 { font-size: 1.15rem; font-weight: 700; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.connected { border-color: var(--ok); color: var(--ok); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .state-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--info);
+      font-weight: 700;
+    }
+    .state-title { font-size: 1.45rem; font-weight: 800; }
+    .state-detail { color: var(--muted); font-size: 0.95rem; line-height: 1.4; }
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    button.pad {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 8px;
+      background: #0b1220;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.05s ease, border-color 0.08s ease;
+    }
+    button.pad:active, button.pad.active {
+      transform: scale(0.96);
+    }
+    button.pad.a { border-color: var(--ok); }
+    button.pad.b { border-color: var(--err); }
+    button.pad.c { border-color: var(--info); }
+    button.pad.a.active { background: rgba(34, 197, 94, 0.25); }
+    button.pad.b.active { background: rgba(239, 68, 68, 0.25); }
+    button.pad.c.active { background: rgba(56, 189, 248, 0.25); }
+    .pad-key { font-size: 1.25rem; }
+    .pad-action { font-size: 0.78rem; color: var(--muted); text-align: center; }
+    .pad-idx { font-size: 0.7rem; color: #64748b; }
+    .raw {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+      min-height: 1.2em;
+    }
+    ul#log {
+      list-style: none;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    ul#log li:first-child { color: var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>rider-control · Simulador</h1>
+    <span id="gpStatus" class="badge">Sin Gamepad</span>
+  </header>
+
+  <section class="card">
+    <span id="stateLabel" class="state-label">standby</span>
+    <div id="stateTitle" class="state-title">Esperando pedido...</div>
+    <p id="stateDetail" class="state-detail">
+      Presioná <strong>A</strong> en el mando (o tocá abajo) para simular un pedido entrante.
+    </p>
+  </section>
+
+  <section class="btn-row">
+    <button id="btnA" class="pad a" type="button">
+      <span class="pad-key">A</span>
+      <span id="labelA" class="pad-action">Simular pedido</span>
+      <span class="pad-idx">btn[0]</span>
+    </button>
+    <button id="btnB" class="pad b" type="button">
+      <span class="pad-key">B</span>
+      <span id="labelB" class="pad-action">—</span>
+      <span class="pad-idx">btn[1]</span>
+    </button>
+    <button id="btnC" class="pad c" type="button">
+      <span class="pad-key">C</span>
+      <span id="labelC" class="pad-action">—</span>
+      <span class="pad-idx">btn[2]</span>
+    </button>
+  </section>
+
+  <section class="card">
+    <span class="state-label">Diagnóstico Gamepad API</span>
+    <div id="gpInfo" class="raw">Pulsá cualquier botón del mando para detectarlo.</div>
+    <div id="gpRaw" class="raw">Índices activos: ninguno</div>
+  </section>
+
+  <section class="card">
+    <span class="state-label">Últimos eventos</span>
+    <ul id="log"></ul>
+  </section>
+
+  <script>
+    const PEDIDOS = [
+      { origen: "Burger Centro", destino: "Av. Rivadavia 1420", monto: "$4.800" },
+      { origen: "Pizzería Norte", destino: "San Martín 585", monto: "$6.200" },
+      { origen: "Farmacia Sur", destino: "Belgrano 910", monto: "$3.950" }
+    ];
+
+    let estado = "standby";
+    let pedidoActual = null;
+    let ultimoResultado = "";
+    let pedidoIdx = 0;
+
+    const elStatus = document.getElementById("gpStatus");
+    const elLabel = document.getElementById("stateLabel");
+    const elTitle = document.getElementById("stateTitle");
+    const elDetail = document.getElementById("stateDetail");
+    const elInfo = document.getElementById("gpInfo");
+    const elRaw = document.getElementById("gpRaw");
+    const elLog = document.getElementById("log");
+
+    const btnEls = {
+      A: document.getElementById("btnA"),
+      B: document.getElementById("btnB"),
+      C: document.getElementById("btnC")
+    };
+    const labelEls = {
+      A: document.getElementById("labelA"),
+      B: document.getElementById("labelB"),
+      C: document.getElementById("labelC")
+    };
+
+    const logItems = [];
+    function addLog(texto) {
+      const hora = new Date().toLocaleTimeString("es-AR", { hour12: false });
+      logItems.unshift(`[${hora}] ${texto}`);
+      if (logItems.length > 6) logItems.pop();
+      elLog.innerHTML = logItems.map(line => `<li>${line}</li>`).join("");
+    }
+
+    function render() {
+      elLabel.textContent = estado;
+      if (estado === "standby") {
+        elTitle.textContent = "Esperando pedido...";
+        elDetail.textContent = "Presioná A para simular un pedido entrante.";
+        labelEls.A.textContent = "Simular pedido";
+        labelEls.B.textContent = "—";
+        labelEls.C.textContent = "—";
+      } else if (estado === "pedido_entrante") {
+        elTitle.textContent = `Pedido ${pedidoActual.monto}`;
+        elDetail.textContent = `Retiro: ${pedidoActual.origen} · Entrega: ${pedidoActual.destino}`;
+        labelEls.A.textContent = "Aceptar";
+        labelEls.B.textContent = "Rechazar";
+        labelEls.C.textContent = "Posponer";
+      } else if (estado === "en_transito") {
+        elTitle.textContent = "En tránsito";
+        elDetail.textContent = `Destino: ${pedidoActual.destino} (${pedidoActual.monto})`;
+        labelEls.A.textContent = "Entregado";
+        labelEls.B.textContent = "No entregado";
+        labelEls.C.textContent = "Volver a pedido";
+      } else if (estado === "cierre") {
+        elTitle.textContent = ultimoResultado;
+        elDetail.textContent = `${pedidoActual.origen} → ${pedidoActual.destino} (${pedidoActual.monto})`;
+        labelEls.A.textContent = "Continuar";
+        labelEls.B.textContent = "—";
+        labelEls.C.textContent = "Standby";
+      }
+    }
+
+    function handleAction(boton, origen) {
+      const previo = estado;
+      if (estado === "standby") {
+        if (boton === "A") {
+          pedidoActual = PEDIDOS[pedidoIdx % PEDIDOS.length];
+          pedidoIdx += 1;
+          estado = "pedido_entrante";
+        }
+      } else if (estado === "pedido_entrante") {
+        if (boton === "A") estado = "en_transito";
+        else if (boton === "B" || boton === "C") estado = "standby";
+      } else if (estado === "en_transito") {
+        if (boton === "A") {
+          ultimoResultado = "Entregado ✅";
+          estado = "cierre";
+        } else if (boton === "B") {
+          ultimoResultado = "No entregado ⚠️";
+          estado = "cierre";
+        } else if (boton === "C") {
+          estado = "pedido_entrante";
+        }
+      } else if (estado === "cierre") {
+        if (boton === "A" || boton === "C") estado = "standby";
+      }
+
+      addLog(`${origen} ${boton}: ${previo} → ${estado}`);
+      render();
+    }
+
+    function flashButton(boton) {
+      const el = btnEls[boton];
+      if (!el) return;
+      el.classList.add("active");
+      setTimeout(() => el.classList.remove("active"), 140);
+    }
+
+    btnEls.A.addEventListener("click", () => handleAction("A", "Touch"));
+    btnEls.B.addEventListener("click", () => handleAction("B", "Touch"));
+    btnEls.C.addEventListener("click", () => handleAction("C", "Touch"));
+
+    const prevPressed = new Map();
+
+    window.addEventListener("gamepadconnected", (e) => {
+      elStatus.textContent = "Conectado";
+      elStatus.classList.add("connected");
+      elInfo.textContent = `${e.gamepad.id} (${e.gamepad.buttons.length} botones)`;
+      addLog(`Gamepad conectado: ${e.gamepad.id}`);
+    });
+
+    window.addEventListener("gamepaddisconnected", (e) => {
+      elStatus.textContent = "Sin Gamepad";
+      elStatus.classList.remove("connected");
+      elInfo.textContent = "Desconectado. Pulsá un botón para reconectar.";
+      prevPressed.delete(e.gamepad.index);
+      addLog("Gamepad desconectado");
+    });
+
+    function pollGamepads() {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const activePad = Array.from(pads).find(Boolean);
+
+      if (activePad) {
+        if (!elStatus.classList.contains("connected")) {
+          elStatus.textContent = "Conectado";
+          elStatus.classList.add("connected");
+          elInfo.textContent = `${activePad.id} (${activePad.buttons.length} botones)`;
+        }
+
+        const prev = prevPressed.get(activePad.index) || [];
+        const curr = activePad.buttons.map(b => b.pressed);
+        const activeIndices = [];
+
+        for (let i = 0; i < curr.length; i++) {
+          if (curr[i]) activeIndices.push(i);
+          if (curr[i] && !prev[i]) {
+            if (i === 0) { flashButton("A"); handleAction("A", `GP[${i}]`); }
+            else if (i === 1) { flashButton("B"); handleAction("B", `GP[${i}]`); }
+            else if (i === 2) { flashButton("C"); handleAction("C", `GP[${i}]`); }
+            else { addLog(`GP[${i}] pulsado (sin mapear)`); }
+          }
+        }
+
+        elRaw.textContent = activeIndices.length
+          ? `Índices activos: ${activeIndices.map(i => `btn[${i}]`).join(", ")}`
+          : "Índices activos: ninguno";
+
+        prevPressed.set(activePad.index, curr);
+      }
+
+      requestAnimationFrame(pollGamepads);
+    }
+
+    render();
+    pollGamepads();
+  </script>
+</body>
+</html>
