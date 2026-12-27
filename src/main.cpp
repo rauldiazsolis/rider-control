@@ -21,13 +21,13 @@ void setup() {
     gLed.iniciar();
 
     Serial.println();
-    Serial.println("=== rider-control — BLE HID (HAL) ===");
+    Serial.println("=== rider-control — BLE Gamepad (HAL) ===");
     Serial.printf("Pines (INPUT_PULLUP a GND): A=%d, B=%d, C=%d | LED=%d\n",
                   PIN_BTN_A, PIN_BTN_B, PIN_BTN_C, PIN_LED_ESTADO);
-    Serial.println("Mapeo inicial: A=Accept(Enter), B=Reject(Esc), C=Back(AC Back)");
-    Serial.println("Comandos Serial de prueba: 1=A, 2=B, 3=C");
+    Serial.println("Mapeo Gamepad: A=BTN1, B=BTN2, C=BTN3");
+    Serial.println("Comandos Serial de prueba: 1=A(BTN1), 2=B(BTN2), 3=C(BTN3)");
 
-    gHid.iniciar("rider-control-poc");
+    gHid.iniciar("rider-control-gp");
 }
 
 void loop() {

@@ -36,7 +36,7 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 ---
 
 ## Sesión 3 (POC): BLE Gamepad y Web Simulador de Delivery
-- [ ] Migrar perfil BLE HID a **Gamepad** (3 botones genéricos sin significado fijo: `A = Btn1`, `B = Btn2`, `C = Btn3`) actualizando `src/hid/`, `src/mcu/hid_ble_esp32.h` y tests `native`
+- [x] Migrar perfil BLE HID a **Gamepad** (3 botones genéricos sin significado fijo: `A = Btn1`, `B = Btn2`, `C = Btn3`) actualizando `src/hid/`, `src/mcu/hid_ble_esp32.h` y tests `native` — validado como `rider-control-gp` en Xiaomi Redmi Note 12 Pro (HyperOS 1.0.34.0) y Moto Edge 40 Pro (`9/9 PASSED`)
 - [ ] Crear web simulador de delivery estática (fuera del firmware, `web/simulador_delivery.html`) usando **Gamepad API** (`standby` → `pedido entrante` → `en tránsito` → `cierre`)
 - [ ] Validar en Android real (**Redmi Note 12 Pro, HyperOS 1.0.34.0**): teclado virtual visible en WhatsApp/Mensajes, reconexión tras corte USB y detección en **Key Mapper** (si aplica)
 

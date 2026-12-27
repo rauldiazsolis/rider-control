@@ -6,19 +6,19 @@ namespace rider {
 
 enum class AccionHid : uint8_t {
     Ninguna,
-    Accept,
-    Reject,
-    Back,
+    Boton1,
+    Boton2,
+    Boton3,
 };
 
 inline const char* nombreAccionHid(AccionHid accion) {
     switch (accion) {
-        case AccionHid::Accept:
-            return "ACCEPT (Enter)";
-        case AccionHid::Reject:
-            return "REJECT (Esc)";
-        case AccionHid::Back:
-            return "BACK (AC Back)";
+        case AccionHid::Boton1:
+            return "BTN1";
+        case AccionHid::Boton2:
+            return "BTN2";
+        case AccionHid::Boton3:
+            return "BTN3";
         case AccionHid::Ninguna:
             return "NONE";
     }
@@ -26,4 +26,3 @@ inline const char* nombreAccionHid(AccionHid accion) {
 }
 
 }  // namespace rider
-

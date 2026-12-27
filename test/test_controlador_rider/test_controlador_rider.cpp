@@ -51,7 +51,7 @@ void test_desconectado_parpadea_led_e_ignora_botones() {
     TEST_ASSERT_TRUE(led.ultimoEstado);
 }
 
-void test_conectado_mapea_abc_a_accept_reject_back() {
+void test_conectado_mapea_abc_a_botones_gamepad() {
     rider_test::EntradaMock entrada;
     rider_test::HidMock hid;
     rider_test::LedMock led;
@@ -60,19 +60,19 @@ void test_conectado_mapea_abc_a_accept_reject_back() {
 
     pulsarBoton(entrada, ctrl, 0, 0);
     TEST_ASSERT_EQUAL_UINT32(1, hid.cantidadEnvios);
-    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Accept),
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Boton1),
                           static_cast<int>(hid.ultimaAccion));
     soltarBotones(entrada, ctrl, 100);
 
     pulsarBoton(entrada, ctrl, 1, 200);
     TEST_ASSERT_EQUAL_UINT32(2, hid.cantidadEnvios);
-    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Reject),
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Boton2),
                           static_cast<int>(hid.ultimaAccion));
     soltarBotones(entrada, ctrl, 300);
 
     pulsarBoton(entrada, ctrl, 2, 400);
     TEST_ASSERT_EQUAL_UINT32(3, hid.cantidadEnvios);
-    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Back),
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Boton3),
                           static_cast<int>(hid.ultimaAccion));
 }
 
@@ -121,17 +121,17 @@ void test_comandos_serial_mapean_y_descartan_invalidos() {
 
     entrada.comandoSerial = '1';
     ctrl.tick(10);
-    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Accept),
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Boton1),
                           static_cast<int>(hid.ultimaAccion));
 
     entrada.comandoSerial = '2';
     ctrl.tick(20);
-    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Reject),
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Boton2),
                           static_cast<int>(hid.ultimaAccion));
 
     entrada.comandoSerial = '3';
     ctrl.tick(30);
-    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Back),
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(rider::AccionHid::Boton3),
                           static_cast<int>(hid.ultimaAccion));
     TEST_ASSERT_EQUAL_UINT32(3, hid.cantidadEnvios);
 }
@@ -162,7 +162,7 @@ void test_desconexion_abrupta_limpia_liberacion_pendiente() {
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_desconectado_parpadea_led_e_ignora_botones);
-    RUN_TEST(test_conectado_mapea_abc_a_accept_reject_back);
+    RUN_TEST(test_conectado_mapea_abc_a_botones_gamepad);
     RUN_TEST(test_liberacion_hid_y_pulso_led_no_bloqueantes);
     RUN_TEST(test_comandos_serial_mapean_y_descartan_invalidos);
     RUN_TEST(test_desconexion_abrupta_limpia_liberacion_pendiente);

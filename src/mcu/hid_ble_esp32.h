@@ -11,60 +11,34 @@ namespace rider {
 
 namespace ble_detalle {
 
-constexpr uint8_t kReportIdKeyboard = 1;
-constexpr uint8_t kReportIdConsumer = 2;
+constexpr uint16_t kAppearanceGamepad = 0x03C4;
+constexpr uint8_t kReportIdGamepad = 1;
 
-constexpr uint8_t kKeyEnter = 0x28;
-constexpr uint8_t kKeyEscape = 0x29;
-constexpr uint16_t kConsumerAcBack = 0x0224;
-
+// Descriptor HID mínimo: Gamepad de 3 botones genéricos (bitmask 1 byte).
 inline const uint8_t kHidReportDescriptor[] = {
-    // --- Report ID 1: Keyboard ---
-    0x05, 0x01,  // Usage Page (Generic Desktop)
-    0x09, 0x06,  // Usage (Keyboard)
-    0xA1, 0x01,  // Collection (Application)
-    0x85, kReportIdKeyboard,
-    0x05, 0x07,  //   Usage Page (Key Codes)
-    0x19, 0xE0,  //   Usage Minimum (224)
-    0x29, 0xE7,  //   Usage Maximum (231)
-    0x15, 0x00,  //   Logical Minimum (0)
-    0x25, 0x01,  //   Logical Maximum (1)
-    0x75, 0x01,  //   Report Size (1)
-    0x95, 0x08,  //   Report Count (8)
-    0x81, 0x02,  //   Input (Data, Variable, Absolute) - Modifier byte
-    0x95, 0x01,  //   Report Count (1)
-    0x75, 0x08,  //   Report Size (8)
-    0x81, 0x01,  //   Input (Constant) - Reserved byte
-    0x95, 0x06,  //   Report Count (6)
-    0x75, 0x08,  //   Report Size (8)
-    0x15, 0x00,  //   Logical Minimum (0)
-    0x25, 0x65,  //   Logical Maximum (101)
-    0x05, 0x07,  //   Usage Page (Key Codes)
-    0x19, 0x00,  //   Usage Minimum (0)
-    0x29, 0x65,  //   Usage Maximum (101)
-    0x81, 0x00,  //   Input (Data, Array) - Key arrays (6 bytes)
-    0xC0,        // End Collection
-
-    // --- Report ID 2: Consumer Control ---
-    0x05, 0x0C,  // Usage Page (Consumer)
-    0x09, 0x01,  // Usage (Consumer Control)
-    0xA1, 0x01,  // Collection (Application)
-    0x85, kReportIdConsumer,
-    0x15, 0x00,        //   Logical Minimum (0)
-    0x26, 0xFF, 0x03,  //   Logical Maximum (1023)
-    0x19, 0x00,        //   Usage Minimum (0)
-    0x2A, 0xFF, 0x03,  //   Usage Maximum (1023)
-    0x75, 0x10,        //   Report Size (16)
-    0x95, 0x01,        //   Report Count (1)
-    0x81, 0x00,        //   Input (Data, Array)
-    0xC0               // End Collection
+    0x05, 0x01,              // Usage Page (Generic Desktop)
+    0x09, 0x05,              // Usage (Gamepad)
+    0xA1, 0x01,              // Collection (Application)
+    0x85, kReportIdGamepad,  //   Report ID (1)
+    0x05, 0x09,              //   Usage Page (Button)
+    0x19, 0x01,              //   Usage Minimum (Button 1)
+    0x29, 0x03,              //   Usage Maximum (Button 3)
+    0x15, 0x00,              //   Logical Minimum (0)
+    0x25, 0x01,              //   Logical Maximum (1)
+    0x75, 0x01,              //   Report Size (1)
+    0x95, 0x03,              //   Report Count (3)
+    0x81, 0x02,              //   Input (Data, Variable, Absolute)
+    0x75, 0x05,              //   Report Size (5) - padding
+    0x95, 0x01,              //   Report Count (1)
+    0x81, 0x03,              //   Input (Constant, Variable, Absolute)
+    0xC0                     // End Collection
 };
 
 }  // namespace ble_detalle
 
 class HidBleEsp32 : public IHidHardware, private NimBLEServerCallbacks {
   public:
-    void iniciar(const char* nombreDispositivo = "rider-control-poc") {
+    void iniciar(const char* nombreDispositivo = "rider-control-gp") {
         NimBLEDevice::init(nombreDispositivo);
         NimBLEDevice::setSecurityAuth(true, false, true);
 
@@ -72,11 +46,10 @@ class HidBleEsp32 : public IHidHardware, private NimBLEServerCallbacks {
         server->setCallbacks(this);
 
         hid_ = new NimBLEHIDDevice(server);
-        inputKeyboard_ = hid_->getInputReport(ble_detalle::kReportIdKeyboard);
-        inputConsumer_ = hid_->getInputReport(ble_detalle::kReportIdConsumer);
+        inputGamepad_ = hid_->getInputReport(ble_detalle::kReportIdGamepad);
 
         hid_->setManufacturer("rider-control");
-        hid_->setPnp(0x02, 0xe502, 0xa111, 0x0210);
+        hid_->setPnp(0x02, 0xe502, 0xa112, 0x0210);
         hid_->setHidInfo(0x00, 0x01);
         hid_->setReportMap(const_cast<uint8_t*>(ble_detalle::kHidReportDescriptor),
                            sizeof(ble_detalle::kHidReportDescriptor));
@@ -87,7 +60,7 @@ class HidBleEsp32 : public IHidHardware, private NimBLEServerCallbacks {
         advData.setLegacyAdvertising(true);
         advData.setScannable(true);
         advData.setConnectable(true);
-        advData.setAppearance(HID_KEYBOARD);
+        advData.setAppearance(ble_detalle::kAppearanceGamepad);
         advData.setCompleteServices(hid_->getHidService()->getUUID());
         advData.setName(nombreDispositivo);
 
@@ -96,7 +69,7 @@ class HidBleEsp32 : public IHidHardware, private NimBLEServerCallbacks {
         const bool started = adv->start(0);
 #else
         NimBLEAdvertising* adv = server->getAdvertising();
-        adv->setAppearance(HID_KEYBOARD);
+        adv->setAppearance(ble_detalle::kAppearanceGamepad);
         adv->addServiceUUID(hid_->getHidService()->getUUID());
         adv->setName(nombreDispositivo);
         adv->enableScanResponse(true);
@@ -104,7 +77,7 @@ class HidBleEsp32 : public IHidHardware, private NimBLEServerCallbacks {
 #endif
 
         hid_->setBatteryLevel(100);
-        Serial.printf("[BLE] Advertising '%s' iniciado=%s\n",
+        Serial.printf("[BLE] Advertising Gamepad '%s' iniciado=%s\n",
                       nombreDispositivo, started ? "true" : "false");
     }
 
@@ -113,52 +86,39 @@ class HidBleEsp32 : public IHidHardware, private NimBLEServerCallbacks {
     }
 
     void enviar(AccionHid accion) override {
-        if (!conectado_ || inputKeyboard_ == nullptr || inputConsumer_ == nullptr) {
+        if (!conectado_ || inputGamepad_ == nullptr) {
             return;
         }
 
+        uint8_t mask = 0;
         switch (accion) {
-            case AccionHid::Accept: {
-                uint8_t report[8] = {0, 0, ble_detalle::kKeyEnter, 0, 0, 0, 0, 0};
-                inputKeyboard_->setValue(report, sizeof(report));
-                inputKeyboard_->notify();
-                Serial.println("[HID] -> Enter");
-                return;
-            }
-            case AccionHid::Reject: {
-                uint8_t report[8] = {0, 0, ble_detalle::kKeyEscape, 0, 0, 0, 0, 0};
-                inputKeyboard_->setValue(report, sizeof(report));
-                inputKeyboard_->notify();
-                Serial.println("[HID] -> Escape");
-                return;
-            }
-            case AccionHid::Back: {
-                uint8_t report[2] = {
-                    static_cast<uint8_t>(ble_detalle::kConsumerAcBack & 0xFF),
-                    static_cast<uint8_t>((ble_detalle::kConsumerAcBack >> 8) & 0xFF),
-                };
-                inputConsumer_->setValue(report, sizeof(report));
-                inputConsumer_->notify();
-                Serial.println("[HID] -> AC Back");
-                return;
-            }
+            case AccionHid::Boton1:
+                mask = 0x01;
+                break;
+            case AccionHid::Boton2:
+                mask = 0x02;
+                break;
+            case AccionHid::Boton3:
+                mask = 0x04;
+                break;
             case AccionHid::Ninguna:
                 return;
         }
+
+        uint8_t report[1] = {mask};
+        inputGamepad_->setValue(report, sizeof(report));
+        inputGamepad_->notify();
+        Serial.printf("[HID] -> %s (0x%02X)\n", nombreAccionHid(accion), mask);
     }
 
     void liberar() override {
-        if (!conectado_ || inputKeyboard_ == nullptr || inputConsumer_ == nullptr) {
+        if (!conectado_ || inputGamepad_ == nullptr) {
             return;
         }
 
-        uint8_t kbdReport[8] = {0};
-        inputKeyboard_->setValue(kbdReport, sizeof(kbdReport));
-        inputKeyboard_->notify();
-
-        uint8_t consumerReport[2] = {0, 0};
-        inputConsumer_->setValue(consumerReport, sizeof(consumerReport));
-        inputConsumer_->notify();
+        uint8_t report[1] = {0x00};
+        inputGamepad_->setValue(report, sizeof(report));
+        inputGamepad_->notify();
     }
 
   private:
@@ -178,10 +138,8 @@ class HidBleEsp32 : public IHidHardware, private NimBLEServerCallbacks {
     }
 
     NimBLEHIDDevice* hid_ = nullptr;
-    NimBLECharacteristic* inputKeyboard_ = nullptr;
-    NimBLECharacteristic* inputConsumer_ = nullptr;
+    NimBLECharacteristic* inputGamepad_ = nullptr;
     bool conectado_ = false;
 };
 
 }  // namespace rider
-
