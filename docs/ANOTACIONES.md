@@ -20,5 +20,9 @@ Dudas, ideas e investigaciones que surgen durante el desarrollo de `rider-contro
   - **OTA:** por BLE es lento y frágil; si se agrega, aislarlo al modo mantenimiento/WiFi y vigilar tamaño de partición OTA en 4 MB.
 - [ ] **Configuración de perfiles:** Comparar Web Bluetooth / BLE GATT vs Web Serial API (si se usa placa con USB-Serial) para remapear los botones `A/B/C`.
 - [ ] **Protección ambiental:** Evaluar TPU para membrana/keycaps, o-ring o sellado ante lluvia para uso diario en moto/bici.
-- [ ] **App auxiliar en Android (si aplica):** Por ahora se delega en **Key Mapper** para no justificar un Servicio de Accesibilidad propio.
+- [x] **App auxiliar en Android (Key Mapper / MacroDroid):** Probado con `rider-control-gp`:
+  - **Key Mapper** sí captura los botones del Gamepad (y los consume, por eso dejan de llegar a Chrome — esperado).
+  - **MacroDroid** no trae trigger nativo para botones de Gamepad y requiere coordenadas para clicks.
+  - **Xiaomi HyperOS** no permite impedir por completo que mate el servicio en segundo plano.
+  - Decisión: pausar Sesiones 4 y 5 (config/OTA) y avanzar primero con la **carcasa `manillar/`** (Sesión 6 EVT).
 

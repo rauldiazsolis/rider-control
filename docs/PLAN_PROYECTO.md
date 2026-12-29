@@ -54,9 +54,11 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 
 ---
 
-## Sesión 6 (EVT): Carcasa `manillar` en OpenSCAD
-- [ ] Adaptar componentes de `cad/comun/` (placa elegida, `switch_6x6`, `montura_manillar`, `keycap`) y diseñar `cad/carcasas/manillar/`
-- [ ] Validar `python scripts/interferencias.py` sin interferencias no declaradas y exportar STL con `scripts/export.py`
+## Sesión 6 (EVT): Especificaciones, Medidas y Carcasa `manillar` en OpenSCAD
+- [ ] Tomar medidas reales con calibre del circuito actual (`esp32-c3-supermini`, botones, cables/soldaduras) y registrarlas en `docs/CALIBRACION.md`
+- [ ] Definir especificaciones de la carcasa (diámetro de manillar, disposición `A/B/C`, acceso USB-C, visibilidad LED azul, sistema de cierre y fijación)
+- [ ] Diseñar `cad/carcasas/manillar/` en OpenSCAD + BOSL2 usando `cad/proceso/perfiles.scad` (`PLA_04` calibrado para SparkX i7)
+- [ ] Validar `python scripts/interferencias.py` sin interferencias no declaradas y exportar STL con `scripts/export.py` (`C:\Program Files\OpenSCAD (Nightly)\openscad.exe`)
 
 ---
 
