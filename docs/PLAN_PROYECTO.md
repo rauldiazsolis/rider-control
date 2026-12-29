@@ -12,7 +12,7 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 - [x] **Sesión 3 (POC):** BLE Gamepad, web simulador de delivery y validación real en Android (HyperOS)
 - [ ] **Sesión 4 (DVT):** Configuración de botones, perfiles, NVS y servicio de comandos (sin WiFi permanente)
 - [ ] **Sesión 5 (DVT):** Versionado de firmware y OTA (previo a cerrar la carcasa)
-- [ ] **Sesión 6 (EVT):** Diseño mecánico paramétrico `cad/carcasas/manillar/` (OpenSCAD + BOSL2) e interferencias
+- [x] **Sesión 6 (EVT):** Diseño mecánico paramétrico `cad/carcasas/manillar/` (OpenSCAD + BOSL2) e interferencias
 - [ ] **Sesión 7 (EVT):** Primera impresión 3D, montaje y prueba real en manillar (moto/bicicleta)
 - [ ] **Sesión 8 (DVT):** Robustez física (estanqueidad/lluvia, cableado/tensión USB, vibración, ergonomía con guantes)
 
@@ -55,10 +55,10 @@ Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC →
 ---
 
 ## Sesión 6 (EVT): Especificaciones, Medidas y Carcasa `manillar` en OpenSCAD
-- [ ] Tomar medidas reales con calibre del circuito actual (`esp32-c3-supermini`, botones, cables/soldaduras) y registrarlas en `docs/CALIBRACION.md`
-- [ ] Definir especificaciones de la carcasa (diámetro de manillar, disposición `A/B/C`, acceso USB-C, visibilidad LED azul, sistema de cierre y fijación)
-- [ ] Diseñar `cad/carcasas/manillar/` en OpenSCAD + BOSL2 usando `cad/proceso/perfiles.scad` (`PLA_04` calibrado para SparkX i7)
-- [ ] Validar `python scripts/interferencias.py` sin interferencias no declaradas y exportar STL con `scripts/export.py` (`C:\Program Files\OpenSCAD (Nightly)\openscad.exe`)
+- [x] Tomar medidas reales con calibre del circuito actual (`esp32-c3-supermini`, botones, cables/soldaduras) y registrarlas en `docs/CALIBRACION.md`
+- [x] Definir especificaciones de la carcasa (diámetro de manillar `Ø 32 mm`, disposición vertical `A/B/C` con USB-C abajo, acceso USB-C abierto, ventana LED azul, tapa a presión con muesca y bisagra izq/der, montura cola de milano con pasacinto `12.5 × 3.0 mm`)
+- [x] Diseñar `cad/carcasas/manillar/rider_control_manillar.scad` (`v0.1.0`) usando `cad/proceso/perfiles.scad` (`PLA_04` calibrado para SparkX i7)
+- [x] Validar `python scripts/interferencias.py` (`OK: sin interferencias.`), exportar 4 STLs con `scripts/export.py` y publicar `OI-001` con visor 3D en GitHub Pages
 
 ---
 
