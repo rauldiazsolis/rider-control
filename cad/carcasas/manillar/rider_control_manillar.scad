@@ -65,10 +65,10 @@ ext_largo     = int_largo + 2 * pared;
 ext_alto      = piso + pcb_alto_total;
 radio_ext     = 2.0;
 
-// Marco perimetral USB-C en cara Y- (OI-001: 2.2 mm da rigidez sin tapar la ficha)
+// Marco perimetral completo USB-C en cara Y- (4 lados de 2.2 mm -> ventana 20.3 × 9.1 mm)
 usbc_marco      = 2.2;
 usbc_abertura_w = ext_ancho - 2 * usbc_marco;
-usbc_abertura_h = pcb_alto_total - usbc_marco;
+usbc_abertura_h = pcb_alto_total - 2 * usbc_marco;
 
 // Tapa a presión (100% plana en Z = 0, calce más firme que OI-001)
 tapa_espesor   = 2.0;
@@ -155,9 +155,9 @@ module pieza_carcasa() {
             cuboid([int_ancho, int_largo, pcb_alto_total + $profile_eps],
                    anchor = BOTTOM);
 
-        // Apertura USB-C (Y-) con marco perimetral de 2.2 mm (atraviesa toda la pared frontal)
+        // Apertura USB-C (Y-) con marco perimetral completo de 4 lados (2.2 mm)
         translate([0, -ext_largo / 2 + pared / 2, piso + usbc_marco])
-            cuboid([usbc_abertura_w, pared + 4 * $profile_eps, usbc_abertura_h + $profile_eps],
+            cuboid([usbc_abertura_w, pared + 4 * $profile_eps, usbc_abertura_h],
                    anchor = BOTTOM);
 
         // Canal hembra cola de milano en la base
@@ -184,7 +184,7 @@ module pieza_tapa_ensamble() {
                 cuboid([ext_ancho, ext_largo, tapa_espesor],
                        rounding = radio_ext, edges = "Z", anchor = BOTTOM);
 
-            // Labio perimetral a presión (holgura 0.10 mm)
+            // Labio perimetral continuo a presión en los 4 lados (holgura 0.10 mm)
             translate([0, 0, z_base_tapa - labio_alto + $profile_eps])
                 difference() {
                     cuboid([int_ancho - 2 * holgura_pres,
@@ -194,12 +194,6 @@ module pieza_tapa_ensamble() {
                     translate([0, 0, -$profile_eps])
                         cuboid([int_ancho - 2 * holgura_pres - 2 * labio_espesor,
                                 int_largo - 2 * holgura_pres - 2 * labio_espesor,
-                                labio_alto + 3 * $profile_eps],
-                               anchor = BOTTOM);
-                    // Liberar labio sobre apertura USB-C
-                    translate([0, -int_largo / 2, -$profile_eps])
-                        cuboid([usbc_abertura_w + 2 * $profile_eps,
-                                2 * labio_espesor + 2 * $profile_eps,
                                 labio_alto + 3 * $profile_eps],
                                anchor = BOTTOM);
                 }
