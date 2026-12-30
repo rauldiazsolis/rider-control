@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>rider-control — OI-002 Carcasa Manillar v0.2</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+    h1 { font-size: 1.3rem; font-weight: 800; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--ok);
+      color: var(--ok);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #viewerWrap {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0b1220 100%);
+      border: 1px solid var(--border);
+    }
+    #viewerStatus {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.78);
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab {
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    a.dl {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a.dl:hover { text-decoration: underline; }
+    ul.changes {
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    ul.changes strong { color: var(--text); }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div>
+      <a href="index.html">← rider-control</a>
+      <h1>OI-002 · Carcasa <code>manillar</code> v0.2.0</h1>
+      <div class="meta">SparkX i7 · PLA_04 (nozzle 0.40 mm, capa 0.20 mm) · TODO sin soportes</div>
+    </div>
+    <span class="badge">Sin interferencias</span>
+  </header>
+
+  <section class="card">
+    <div class="tabs" id="tabs"></div>
+    <div id="viewerWrap">
+      <div id="viewerStatus">Cargando visor 3D…</div>
+    </div>
+    <div class="meta">Arrastrá para rotar · Rueda / pellizco para zoom · Click derecho para mover</div>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:1rem;">Piezas STL (todas sin soportes)</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Pieza</th>
+            <th>Cant.</th>
+            <th>Dimensiones (mm)</th>
+            <th>Volumen</th>
+            <th>Descarga</th>
+          </tr>
+        </thead>
+        <tbody id="partsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:1rem;">Cambios respecto a <a class="dl" href="oi-001.html">OI-001</a></h2>
+    <ul class="changes">
+      <li><strong>Interior PCB:</strong> ampliado a 21.5 × 81.0 mm (holgura cómoda con cinta doble faz).</li>
+      <li><strong>Tapa:</strong> 100% plana en Z = 0 (terminación espejo, cero soportes) y holgura 0.10 mm.</li>
+      <li><strong>Teclas pirámide trunca (×3):</strong> 3.0 mm alto, cara chica 8.4 mm contra la cama y pinchito cuadrado encastrable.</li>
+      <li><strong>Ventana grande:</strong> 16 × 20 mm sobre la ESP32-C3 (LED azul / acrílico opcional).</li>
+      <li><strong>Cara USB-C:</strong> marco perimetral de 2.2 mm.</li>
+      <li><strong>Cola de milano:</strong> ángulo 60°, holgura 0.45 mm, juego vertical 0.35 mm y chaflán de entrada.</li>
+    </ul>
+  </section>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { STLLoader } from "three/addons/loaders/STLLoader.js";
+
+    const PARTS = [
+      {
+        id: "carcasa",
+        name: "Base carcasa",
+        qty: 1,
+        file: "stl/carcasa_v0.2.stl",
+        dims: "24.70 × 84.20 × 17.50",
+        vol: "11.21 cm³",
+        color: 0x64748b
+      },
+      {
+        id: "tapa_izq",
+        name: "Tapa (bisagra izq.)",
+        qty: 1,
+        file: "stl/tapa_izq_v0.2.stl",
+        dims: "24.70 × 84.20 × 4.20",
+        vol: "3.44 cm³",
+        color: 0xe2e8f0
+      },
+      {
+        id: "tapa_der",
+        name: "Tapa (bisagra der.)",
+        qty: 1,
+        file: "stl/tapa_der_v0.2.stl",
+        dims: "24.70 × 84.20 × 4.20",
+        vol: "3.44 cm³",
+        color: 0xcbd5e1
+      },
+      {
+        id: "montura",
+        name: "Montura Ø 32 mm",
+        qty: 1,
+        file: "stl/montura_v0.2.stl",
+        dims: "13.85 × 36.00 × 26.70",
+        vol: "8.37 cm³",
+        color: 0x38bdf8
+      },
+      {
+        id: "tecla",
+        name: "Tecla pirámide",
+        qty: 3,
+        file: "stl/tecla_v0.2.stl",
+        dims: "12.20 × 12.20 × 4.65",
+        vol: "0.35 cm³",
+        color: 0x22c55e
+      }
+    ];
+
+    const tabsEl = document.getElementById("tabs");
+    const tbody = document.getElementById("partsBody");
+    const wrap = document.getElementById("viewerWrap");
+    const statusEl = document.getElementById("viewerStatus");
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, wrap.clientWidth / wrap.clientHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    wrap.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+    keyLight.position.set(80, 120, 90);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+    fillLight.position.set(-70, 30, -80);
+    scene.add(fillLight);
+
+    scene.add(new THREE.GridHelper(120, 12, 0x334155, 0x1e293b));
+
+    const loader = new STLLoader();
+    let currentMesh = null;
+
+    function fitCamera(box) {
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+      const maxDim = Math.max(size.x, size.y, size.z, 10);
+      const dist = maxDim * 1.9;
+      camera.position.set(center.x + dist * 0.7, center.y + dist * 0.55, center.z + dist * 0.85);
+      controls.target.copy(center);
+      controls.update();
+    }
+
+    function loadPart(part) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.id === part.id));
+      statusEl.textContent = `Cargando ${part.name}…`;
+
+      loader.load(
+        part.file,
+        (geom) => {
+          if (currentMesh) {
+            scene.remove(currentMesh);
+            currentMesh.geometry.dispose();
+            currentMesh.material.dispose();
+          }
+          geom.rotateX(-Math.PI / 2);
+          geom.computeVertexNormals();
+          geom.computeBoundingBox();
+          const box = geom.boundingBox;
+          const center = new THREE.Vector3();
+          box.getCenter(center);
+          geom.translate(-center.x, -box.min.y, -center.z);
+          geom.computeBoundingBox();
+
+          const mat = new THREE.MeshStandardMaterial({
+            color: part.color,
+            roughness: 0.42,
+            metalness: 0.1
+          });
+          currentMesh = new THREE.Mesh(geom, mat);
+          scene.add(currentMesh);
+          fitCamera(geom.boundingBox);
+          statusEl.textContent = `${part.name} · ${part.dims} mm · ${part.vol}`;
+        },
+        undefined,
+        () => {
+          statusEl.textContent = `No se pudo cargar ${part.file}`;
+        }
+      );
+    }
+
+    PARTS.forEach((part) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab";
+      btn.dataset.id = part.id;
+      btn.textContent = part.name;
+      btn.addEventListener("click", () => loadPart(part));
+      tabsEl.appendChild(btn);
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${part.name}</td>
+        <td>×${part.qty}</td>
+        <td><code>${part.dims}</code></td>
+        <td>${part.vol}</td>
+        <td><a class="dl" href="${part.file}" download>Descargar STL</a></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = wrap.clientWidth / wrap.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    loadPart(PARTS[0]);
+    animate();
+  </script>
+</body>
+</html>
