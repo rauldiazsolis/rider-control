@@ -3,6 +3,8 @@
 Hoja de ruta unificada (Firmware + Mecánica 3D) organizada por fases: **POC → EVT → DVT → PVT → MP**.
 *(Todo el software, configuración, versionado y OTA se completan antes de encarar el diseño de la carcasa.)*
 
+> **Pendiente en rama aparte:** `feat/hid-dual-mode` (commit `a3d268d`, **sin cerrar ni mergear**) — **Dual-Mode HID (`Gamepad` ↔ `Keyboard + Consumer`)** compilado y `9/9 PASSED` en `native`, pendiente de prueba física en `esp32-c3-supermini` (`COM6`).
+
 ---
 
 ## Progreso General
