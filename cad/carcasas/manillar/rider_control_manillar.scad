@@ -83,12 +83,14 @@ tecla_ancho_x  = int_ancho - 4.0;
 bisagra_largo  = 3.0;
 embolo_d       = 5.0;
 
-// Encastre tecla pirámide trunca (agujero cuadrado en tapa + pinchito cuadrado)
+// Encastre tecla pirámide trunca (cubre toda la tecla sin tocar la bisagra)
 pin_agujero    = 4.4;           // en la tapa
 pin_lado       = 4.1;           // holgura 0.15 mm por lado para encastre firme
 pin_alto       = 1.85;          // entra casi pasante en tapa_espesor = 2.0
-tecla_base_l   = 12.2;          // base apoyada en la tapa
-tecla_tope_l   = 8.4;           // cara superior (apoya en cama Z=0 al imprimir)
+tecla_base_x   = tecla_ancho_x - bisagra_largo - 0.5; // 14.0 mm
+tecla_base_y   = tecla_largo_y - 0.5;                 // 13.0 mm
+tecla_tope_x   = tecla_base_x - 3.8;                  // 10.2 mm (apoya en cama Z=0)
+tecla_tope_y   = tecla_base_y - 3.8;                  // 9.2 mm
 tecla_radio    = 1.0;
 
 // Ventana grande en tapa sobre ESP32-C3 (LED azul / acrílico opcional)
@@ -153,9 +155,9 @@ module pieza_carcasa() {
             cuboid([int_ancho, int_largo, pcb_alto_total + $profile_eps],
                    anchor = BOTTOM);
 
-        // Apertura USB-C (Y-) con marco perimetral de 2.2 mm
-        translate([0, -ext_largo / 2 + pared / 2 - $profile_eps, piso + usbc_marco])
-            cuboid([usbc_abertura_w, pared + 2 * $profile_eps, usbc_abertura_h + $profile_eps],
+        // Apertura USB-C (Y-) con marco perimetral de 2.2 mm (atraviesa toda la pared frontal)
+        translate([0, -ext_largo / 2 + pared / 2, piso + usbc_marco])
+            cuboid([usbc_abertura_w, pared + 4 * $profile_eps, usbc_abertura_h + $profile_eps],
                    anchor = BOTTOM);
 
         // Canal hembra cola de milano en la base
@@ -235,8 +237,9 @@ module pieza_tapa_ensamble() {
                            anchor = BOTTOM);
             }
 
-            // Agujero cuadrado para encastrar el pinchito de la tecla
-            translate([0, yb, z_base_tapa - $profile_eps])
+            // Agujero cuadrado centrado en la zona útil de la tecla (fuera de la bisagra)
+            x_tecla = -dir_b * (bisagra_largo / 2);
+            translate([x_tecla, yb, z_base_tapa - $profile_eps])
                 cuboid([pin_agujero, pin_agujero, tapa_espesor + 2 * $profile_eps],
                        anchor = BOTTOM);
         }
@@ -248,17 +251,17 @@ module pieza_tapa_ensamble() {
     }
 }
 
-// Tecla pirámide trunca en posición de ensamble (base en Z = ext_alto + tapa_espesor)
+// Tecla pirámide trunca en posición de ensamble (cubre zona libre sin tocar bisagra)
 module pieza_tecla_ensamble(yb) {
+    dir_b = (lado_bisagra == "izquierda") ? -1 : 1;
+    x_tecla = -dir_b * (bisagra_largo / 2);
     z_base = ext_alto + tapa_espesor;
-    translate([0, yb, z_base]) {
-        // Pirámide trunca hacia arriba
-        prismoid(size1 = [tecla_base_l, tecla_base_l],
-                 size2 = [tecla_tope_l, tecla_tope_l],
+    translate([x_tecla, yb, z_base]) {
+        prismoid(size1 = [tecla_base_x, tecla_base_y],
+                 size2 = [tecla_tope_x, tecla_tope_y],
                  h = tecla_alto,
                  rounding = tecla_radio,
                  anchor = BOTTOM);
-        // Pinchito cuadrado hacia abajo que encastra en la tapa
         translate([0, 0, -pin_alto + $profile_eps])
             cuboid([pin_lado, pin_lado, pin_alto + $profile_eps],
                    chamfer = 0.25, edges = BOTTOM, anchor = BOTTOM);
@@ -269,8 +272,8 @@ module pieza_tecla_ensamble(yb) {
 module pieza_tecla_impresion() {
     translate([0, 0, tecla_alto])
         rotate([180, 0, 0]) {
-            prismoid(size1 = [tecla_base_l, tecla_base_l],
-                     size2 = [tecla_tope_l, tecla_tope_l],
+            prismoid(size1 = [tecla_base_x, tecla_base_y],
+                     size2 = [tecla_tope_x, tecla_tope_y],
                      h = tecla_alto,
                      rounding = tecla_radio,
                      anchor = BOTTOM);
@@ -318,10 +321,15 @@ module pieza_montura_ensamble() {
                 rotate([0, 90, 0])
                     cyl(h = montura_ancho + 2 * $profile_eps, d = d_manillar, anchor = CENTER);
 
-            // Pasacinto a lo largo de Y para abrazadera metálica (o precinto)
-            translate([0, 0, z_tope_tubo + 1.2])
-                cuboid([pasacinto_ancho, montura_largo + 2 * $profile_eps, pasacinto_alto],
-                       anchor = BOTTOM);
+            // Pasacinto curvo concéntrico al manillar (abrazadera metálica sigue la curva del caño)
+            r_in  = r_man + 1.4;
+            r_out = r_in + pasacinto_alto;
+            translate([0, 0, z_centro_tubo])
+                rotate([0, 90, 0])
+                    difference() {
+                        cyl(h = pasacinto_ancho, r = r_out, anchor = CENTER);
+                        cyl(h = pasacinto_ancho + 2 * $profile_eps, r = r_in, anchor = CENTER);
+                    }
         }
 }
 
